@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -u
+# Ejecuta AntiMicroX y el complemento Python sin modificar los perfiles existentes.
+if [ -z "${DISPLAY:-}" ]; then echo "NaconDesk necesita X11." >&2; exit 1; fi
+PROFILE="$HOME/.config/nacondesk/profile.amgp"
+if [ ! -f "$PROFILE" ]; then echo "Ejecuta install.sh primero." >&2; exit 1; fi
+mkdir -p "$HOME/.local/state"
+antimicrox --profile "$PROFILE" "$@" &
+RUNTIME="${XDG_RUNTIME_DIR:-/tmp}"
+exec 9>"$RUNTIME/nacondesk.lock"
+flock -n 9 || exit 0
+sleep 2
+PID=""
+while pgrep -u "$(id -u)" -x antimicrox >/dev/null; do
+  if [ -z "$PID" ] || ! kill -0 "$PID" 2>/dev/null; then
+    python3 "$HOME/.local/bin/nacondesk-helper.py" >> "$HOME/.local/state/nacondesk.log" 2>&1 9>&- &
+    PID=$!
+  fi
+  sleep 2
+done
+[ -z "$PID" ] || kill "$PID" 2>/dev/null || true

@@ -1,0 +1,2 @@
+#!/bin/bash
+rofi -show window -show-icons -theme "$HOME/.config/rofi/windows.rasi"

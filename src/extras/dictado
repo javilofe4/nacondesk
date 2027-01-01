@@ -1,0 +1,11 @@
+#!/bin/bash
+cd "$HOME/Proyectos/nerd-dictation"
+source .venv/bin/activate
+
+if pgrep -f '[n]erd-dictation begin' >/dev/null; then
+    ./nerd-dictation end
+    notify-send "Dictado desactivado"
+else
+    notify-send "Dictado activado"
+    exec ./nerd-dictation begin --vosk-model-dir="$HOME/.config/nerd-dictation/model"
+fi
